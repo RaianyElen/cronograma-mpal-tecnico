@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revise o Direito - MPAL</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a; --card: #1e293b; --primary: #38bdf8;
+            --success: #22c55e; --text: #f1f5f9; --accent: #6366f1;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif; background-color: var(--bg);
+            color: var(--text); display: flex; flex-direction: column;
+            align-items: center; padding: 20px; min-height: 100vh; margin: 0;
+        }
+        #capture-area {
+            background-color: var(--bg); padding: 25px; border-radius: 24px;
+            width: 100%; max-width: 420px;
+        }
+        
+        /* Cabeçalho Personalizado */
+        .user-header { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .avatar-display { width: 60px; height: 60px; background: #334155; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; border: 2px solid var(--primary); box-shadow: 0 0 15px rgba(56, 189, 248, 0.3); }
+        .greeting { font-size: 1.1rem; }
+        .greeting span { color: var(--primary); font-weight: 800; display: block; font-size: 1.3rem; }
+
+        /* Modal de Personalização */
+        #name-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.98); z-index: 999; display: none; align-items: center; justify-content: center; overflow-y: auto; }
+        .modal-content { background: var(--card); padding: 30px; border-radius: 24px; text-align: center; border: 2px solid var(--primary); width: 90%; max-width: 400px; }
+        input#user-name-input { width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #334155; background: var(--bg); color: white; margin: 15px 0; font-size: 1rem; text-align: center; box-sizing: border-box; }
+        
+        .avatar-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 20px 0; }
+        .avatar-option { font-size: 1.8rem; padding: 8px; cursor: pointer; border-radius: 12px; border: 2px solid transparent; transition: 0.2s; }
+        .avatar-option:hover { background: #334155; }
+        .avatar-option.selected { border-color: var(--primary); background: #334155; transform: scale(1.1); }
+
+        .header-title { font-size: 1.4rem; font-weight: 800; color: var(--primary); margin: 0; }
+        .status-card { background: var(--card); padding: 15px; border-radius: 18px; border: 1px solid #334155; margin: 15px 0; }
+        .progress-bar-bg { background: #334155; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+        #progress-fill { background: var(--success); width: 0%; height: 100%; transition: 0.5s ease; }
+
+        .task-list { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; }
+        .task-item { background: var(--card); margin-bottom: 8px; padding: 12px; border-radius: 12px; display: flex; align-items: center; cursor: pointer; border: 1px solid #334155; }
+        .task-item.completed { border-color: var(--success); background: #14532d33; }
+        .task-item input { width: 18px; height: 18px; margin-right: 12px; accent-color: var(--success); }
+
+        .btn { padding: 16px; border-radius: 14px; font-weight: bold; cursor: pointer; border: none; font-size: 1rem; transition: 0.3s; width: 100%; }
+        .btn-primary { background: var(--primary); color: var(--bg); }
+        .btn-insta { background: linear-gradient(45deg, #f09433, #bc1888); color: white; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div id="name-modal">
+    <div class="modal-content">
+        <h2 style="color: var(--primary); margin-top: 0;">Perfil do Aprovado</h2>
+        
+        <p style="margin-bottom: 5px;">Como quer ser chamado(a)?</p>
+        <input type="text" id="user-name-input" placeholder="Seu nome ou apelido">
+        
+        <p style="margin: 20px 0 5px;">Escolha seu Avatar:</p>
+        <div class="avatar-grid" id="avatar-selector">
+            <div class="avatar-option" onclick="selectAvatar('👨‍💻', this)">👨‍💻</div>
+            <div class="avatar-option" onclick="selectAvatar('👨‍⚖️', this)">👨‍⚖️</div>
+            <div class="avatar-option" onclick="selectAvatar('🧔', this)">🧔</div>
+            <div class="avatar-option" onclick="selectAvatar('🤵', this)">🤵</div>
+            <div class="avatar-option" onclick="selectAvatar('🥷', this)">🥷</div>
+            <div class="avatar-option" onclick="selectAvatar('👩‍💻', this)">👩‍💻</div>
+            <div class="avatar-option" onclick="selectAvatar('👩‍⚖️', this)">👩‍⚖️</div>
+            <div class="avatar-option" onclick="selectAvatar('👩‍💼', this)">👩‍💼</div>
+            <div class="avatar-option" onclick="selectAvatar('👸', this)">👸</div>
+            <div class="avatar-option" onclick="selectAvatar('👩‍🎓', this)">👩‍🎓</div>
+        </div>
+
+        <button class="btn btn-primary" onclick="confirmProfile()">Salvar Perfil e Estudar 📖</button>
+    </div>
+</div>
+
+<div id="capture-area">
+    <div class="user-header">
+        <div class="avatar-display" id="main-avatar">👤</div>
+        <p class="greeting">Olá, <span id="display-name">Concurseiro</span></p>
+    </div>
+
+    <div>
+        <p class="header-title">SEMANA 01</p>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin: 0;">Revise o Direito - MPAL</p>
+    </div>
+
+    <div class="status-card">
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+            <span>Sua Meta Semanal</span>
+            <span id="counter-text" style="color: var(--primary); font-weight: bold;">0/14</span>
+        </div>
+        <div class="progress-bar-bg"><div id="progress-fill"></div></div>
+    </div>
+
+    <ul class="task-list" id="task-list"></ul>
+</div>
+
+<div style="width: 90%; max-width: 420px;">
+    <button class="btn btn-insta" onclick="downloadCard()">📸 Baixar Card para Instagram</button>
+</div>
+
+<script>
+    const metas = ["Mapeamento Raio-X", "LINDB - Arts 20 a 30", "Questões LINDB (Art 28)", "Atos Adm (Conceito)", "Atos Adm (Vícios)", "Const - Direitos Individuais", "Const - Remédios", "Português - Interpretação", "Português - Tipologia", "Civil - LINDB Geral", "Civil - Pessoas Jurídicas", "Legislação MPAL", "Revisão de Erros", "Simulado Semana 01"];
+
+    let db = JSON.parse(localStorage.getItem('mpal_s1_v5')) || { userName: "", avatar: "👤", metas: [] };
+    let tempAvatar = "👤";
+
+    function init() {
+        if (!db.userName || db.userName === "") {
+            document.getElementById('name-modal').style.display = 'flex';
+        } else {
+            document.getElementById('name-modal').style.display = 'none';
+            document.getElementById('display-name').innerText = db.userName;
+            document.getElementById('main-avatar').innerText = db.avatar;
+            render();
+        }
+    }
+
+    function selectAvatar(icon, element) {
+        tempAvatar = icon;
+        document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+        element.classList.add('selected');
+    }
+
+    function confirmProfile() {
+        const name = document.getElementById('user-name-input').value;
+        if (name.trim() && tempAvatar !== "👤") {
+            db.userName = name;
+            db.avatar = tempAvatar;
+            save();
+            init();
+        } else {
+            alert("Por favor, digite seu nome e escolha um avatar!");
+        }
+    }
+
+    function render() {
+        const list = document.getElementById('task-list');
+        list.innerHTML = '';
+        metas.forEach((m, i) => {
+            const isDone = db.metas.includes(i);
+            const li = document.createElement('li');
+            li.className = `task-item ${isDone ? 'completed' : ''}`;
+            li.onclick = () => toggleMeta(i);
+            li.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''}><span>${m}</span>`;
+            list.appendChild(li);
+        });
+
+        const count = db.metas.length;
+        document.getElementById('progress-fill').style.width = (count / 14 * 100) + '%';
+        document.getElementById('counter-text').innerText = `${count}/14`;
+    }
+
+    function toggleMeta(i) {
+        if (!db.metas.includes(i)) {
+            db.metas.push(i);
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+        } else { db.metas = db.metas.filter(x => x !== i); }
+        save();
+        render();
+    }
+
+    function save() { localStorage.setItem('mpal_s1_v5', JSON.stringify(db)); }
+
+    function downloadCard() {
+        html2canvas(document.querySelector("#capture-area"), { backgroundColor: "#0f172a", scale: 2 }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `Semana1-MPAL-${db.userName}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>
